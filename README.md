@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Northwind Business Intelligence
 
 A Flask + PostgreSQL analytics workspace for the Northwind database. It refreshes from the database every 5 seconds and has light/dark themes, filters, searchable tables, CSV and PDF export, and data-driven business insights.
