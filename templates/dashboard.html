@@ -1,0 +1,342 @@
+{#- Icon helper: references the Lucide sprite included below. -#}
+{% macro icon(name, cls='icon') -%}
+<svg class="{{ cls }}" aria-hidden="true" focusable="false"><use href="#i-{{ name }}"/></svg>
+{%- endmacro %}
+
+{#- Chart card shared by the analysis views. -#}
+{% macro chart_card(key, title, subtitle, empty_text, note=None, toggle=None, tall=False) -%}
+<article class="card chart-card" data-chart-card="{{ key }}">
+  <div class="card__head">
+    <div><h3>{{ title }}</h3><p>{{ subtitle }}</p></div>
+    {% if toggle %}
+    <div class="segmented" role="radiogroup" aria-label="{{ toggle.label }}" data-metric-toggle="{{ key }}">
+      {% for opt in toggle.options %}
+      <button type="button" role="radio" aria-checked="{{ 'true' if loop.first else 'false' }}" data-metric="{{ opt.value }}">{{ opt.label }}</button>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="card__body">
+    <div class="chart-box{{ ' chart-box--tall' if tall }}">
+      <canvas id="chart-{{ key }}" role="img" aria-label="{{ title }} chart" aria-describedby="chart-desc-{{ key }}"></canvas>
+      <div class="state">
+        <div class="state__icon">{{ icon('inbox') }}</div>
+        <h4>No data to chart</h4>
+        <p data-empty-text>{{ empty_text }}</p>
+      </div>
+    </div>
+    <p class="sr-only" id="chart-desc-{{ key }}" data-chart-desc></p>
+    {% if note %}<p class="chart-note">{{ icon('info') }}<span>{{ note }}</span></p>{% endif %}
+  </div>
+</article>
+{%- endmacro %}
+
+{#- Insight card; content is filled from live data by insights.js. -#}
+{% macro insight_card(key) -%}
+<article class="card insight" data-insight="{{ key }}" aria-label="Business insight">
+  <div class="insight__head">
+    <span class="insight__icon">{{ icon('lightbulb') }}</span>
+    <h3>Business Insight</h3>
+    <span class="badge insight__scope" data-insight-scope hidden>Filtered view</span>
+  </div>
+  <div class="insight__body" data-insight-body></div>
+</article>
+{%- endmacro %}
+
+{% macro view_head(title, desc) -%}
+<div class="view-head"><div><h2>{{ title }}</h2><p>{{ desc }}</p></div></div>
+{%- endmacro %}
+
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Northwind Business Intelligence</title>
+  <meta name="description" content="Northwind business intelligence workspace: revenue, customers, products, employees, shipping, inventory, categories and suppliers.">
+  <meta name="color-scheme" content="light dark">
+  {#- Runs before first paint: restores theme, sidebar state and layout so nothing flashes. -#}
+  <script>
+    (function () {
+      var d = document.documentElement, t = 'light', s = 'expanded';
+      try { if (localStorage.getItem('nw-theme') === 'dark') t = 'dark'; } catch (e) {}
+      try { if (localStorage.getItem('nw-sidebar') === 'collapsed') s = 'collapsed'; } catch (e) {}
+      var w = window.innerWidth, l = w >= 1200 ? 'desktop' : (w >= 768 ? 'tablet' : 'mobile');
+      d.setAttribute('data-theme', t);
+      d.setAttribute('data-sidebar', s);
+      d.setAttribute('data-layout', l);
+      d.setAttribute('data-rail', (l === 'tablet' || (l === 'desktop' && s === 'collapsed')) ? 'true' : 'false');
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+  <link rel="preload" href="{{ url_for('static', filename='vendor/fonts/inter-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23172B4D'/%3E%3Cpath d='M9 23V9l14 14V9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body data-state="loading">
+{% include '_icons.html' %}
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<!-- ============================ Sidebar ============================ -->
+<aside class="sidebar" id="sidebar" aria-label="Primary">
+  <div class="sidebar__brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M5 19V5l14 14V5" fill="none" stroke="#172B4D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <span class="brand-text"><strong>NORTHWIND</strong><span>BUSINESS INTELLIGENCE</span></span>
+  </div>
+  <nav class="sidebar__nav" aria-label="Dashboard sections">
+    <div class="sidebar__group" aria-hidden="true">Workspace</div>
+    <a class="nav-item" href="#/overview"   data-view="overview"   data-tooltip="Overview">{{ icon('layout-dashboard') }}<span class="nav-item__label">Overview</span></a>
+    <a class="nav-item" href="#/customers"  data-view="customers"  data-tooltip="Customers">{{ icon('users') }}<span class="nav-item__label">Customers</span></a>
+    <a class="nav-item" href="#/products"   data-view="products"   data-tooltip="Products">{{ icon('package') }}<span class="nav-item__label">Products</span></a>
+    <a class="nav-item" href="#/employees"  data-view="employees"  data-tooltip="Employees">{{ icon('user-round') }}<span class="nav-item__label">Employees</span></a>
+    <a class="nav-item" href="#/shipping"   data-view="shipping"   data-tooltip="Shipping">{{ icon('truck') }}<span class="nav-item__label">Shipping</span></a>
+    <a class="nav-item" href="#/inventory"  data-view="inventory"  data-tooltip="Inventory">{{ icon('warehouse') }}<span class="nav-item__label">Inventory</span><span class="nav-item__count" id="navInventoryCount" aria-label="out-of-stock products"></span></a>
+    <a class="nav-item" href="#/categories" data-view="categories" data-tooltip="Categories">{{ icon('shapes') }}<span class="nav-item__label">Categories</span></a>
+    <a class="nav-item" href="#/suppliers"  data-view="suppliers"  data-tooltip="Suppliers">{{ icon('factory') }}<span class="nav-item__label">Suppliers</span></a>
+  </nav>
+  <div class="sidebar__footer">
+    <div class="sidebar__meta">PostgreSQL · Flask<br>Refreshes every 5 seconds</div>
+    <button type="button" class="btn btn--ghost sidebar__collapse only-wide" id="sidebarCollapse" aria-label="Collapse sidebar" data-tooltip="Expand sidebar">
+      {{ icon('panel-left-close') }}<span class="collapse-label">Collapse</span>
+    </button>
+  </div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<div class="workspace">
+  <!-- ============================ Top bar ============================ -->
+  <header class="topbar">
+    <div class="topbar__lead">
+      <button type="button" class="btn btn--icon" id="navToggle" aria-label="Collapse sidebar" aria-controls="sidebar" aria-expanded="true">{{ icon('menu') }}</button>
+      <div class="topbar__titles">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <ol><li><a href="#/overview">Northwind</a></li><li><span id="crumbSection" aria-current="page">Overview</span></li></ol>
+          <span class="breadcrumb__date num" id="todayDate"></span>
+        </nav>
+        <h1 class="page-title" id="pageTitle">Overview</h1>
+      </div>
+    </div>
+
+    <div class="topbar__search" id="searchBox" role="search">
+      <div class="input-wrap">
+        {{ icon('search') }}
+        <input type="search" class="input input--search" id="globalSearch" placeholder="Search the dashboard" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="searchResults" aria-autocomplete="list" aria-label="Search the dashboard">
+        <kbd class="only-wide" aria-hidden="true">/</kbd>
+      </div>
+      <div class="search-results" id="searchResults" role="listbox" aria-label="Search results" hidden></div>
+    </div>
+
+    <div class="topbar__actions">
+      <button type="button" class="btn btn--icon only-narrow" id="searchToggle" aria-label="Search" aria-expanded="false">{{ icon('search') }}</button>
+
+      <div class="status" id="status" data-state="connecting" role="status" aria-live="polite">
+        <span class="status__pill"><span class="status__dot"></span><span class="status__text" id="statusText">Connecting</span></span>
+        <span class="status__time hide-mobile" id="statusTime">Waiting for first update</span>
+      </div>
+
+      <button type="button" class="btn btn--outline-icon btn--icon" id="refreshBtn" aria-label="Refresh data now" title="Refresh now">{{ icon('refresh-cw') }}</button>
+
+      <button type="button" class="btn btn--icon" id="filtersBtn" aria-label="Filters" aria-expanded="false" aria-controls="filterbar" title="Filters">
+        {{ icon('sliders-horizontal') }}<span class="badge-count" id="filtersCount"></span>
+      </button>
+
+      <div class="menu-wrap">
+        <button type="button" class="btn btn--icon" id="exportBtn" aria-label="Export" aria-haspopup="menu" aria-expanded="false" aria-controls="exportMenu" title="Export">{{ icon('download') }}</button>
+        <div class="menu" id="exportMenu" role="menu" hidden>
+          <button type="button" class="menu__item" role="menuitem" id="exportCsv">{{ icon('file-spreadsheet') }}<span><strong id="exportCsvTitle">Export table to CSV</strong><small id="exportCsvHint">Rows currently shown, with search and sort applied</small></span></button>
+          <button type="button" class="menu__item" role="menuitem" id="exportPdf">{{ icon('file-text') }}<span><strong>Download PDF report</strong><small>KPI summary, charts, tables and insights</small></span></button>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn--icon hide-mobile" id="fullscreenBtn" aria-label="Enter full screen" title="Full screen">{{ icon('maximize') }}</button>
+      <button type="button" class="btn btn--icon" id="themeBtn" aria-label="Switch to dark mode" aria-pressed="false" title="Switch theme">
+        <span data-theme-icon="light">{{ icon('sun') }}</span><span data-theme-icon="dark" hidden>{{ icon('moon') }}</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================ Filters ============================ -->
+  <section class="filterbar" id="filterbar" aria-label="Data filters" hidden>
+    <form class="filterbar__inner" id="filterForm" novalidate>
+      <fieldset class="field" style="border:0;padding:0;margin:0;min-width:0">
+        <legend class="field__label" style="padding:0;margin-bottom:6px">Order date range</legend>
+        <div class="filterbar__dates">
+          <input type="date" class="input" id="f-from" name="date_from" aria-label="From date">
+          <input type="date" class="input" id="f-to" name="date_to" aria-label="To date">
+        </div>
+      </fieldset>
+      <div class="field"><label for="f-country">Customer country</label><select class="select" id="f-country" name="country"><option value="">All countries</option></select></div>
+      <div class="field"><label for="f-customer">Customer</label><select class="select" id="f-customer" name="customer"><option value="">All customers</option></select></div>
+      <div class="field"><label for="f-category">Product category</label><select class="select" id="f-category" name="category"><option value="">All categories</option></select></div>
+      <div class="field"><label for="f-supplier">Supplier</label><select class="select" id="f-supplier" name="supplier"><option value="">All suppliers</option></select></div>
+      <div class="filterbar__actions">
+        <button type="button" class="btn" id="filtersClear">{{ icon('filter-x') }}Clear</button>
+        <button type="submit" class="btn btn--primary" id="filtersApply">Apply filters</button>
+      </div>
+      <p class="filterbar__hint">{{ icon('info') }}<span>Filters apply to sales figures. Inventory shows current stock, so only category and supplier affect it.</span></p>
+    </form>
+  </section>
+  <div class="active-filters" id="activeFilters" hidden>
+    <span class="active-filters__label">Filtered by</span>
+    <div class="chips" id="filterChips"></div>
+    <button type="button" class="btn btn--ghost btn--sm" id="chipsClear">Clear all</button>
+  </div>
+
+  <!-- ============================== Main ============================== -->
+  <main class="main" id="main" tabindex="-1">
+    <div class="banner banner--warning" id="banner" role="alert" hidden>
+      {{ icon('triangle-alert') }}<span class="banner__text" id="bannerText"></span>
+      <button type="button" class="btn btn--sm" id="bannerRetry">Retry now</button>
+    </div>
+
+    <!-- First-load failure -->
+    <div class="state state--error app-error" id="appError" role="alert">
+      <div class="state__icon">{{ icon('wifi-off') }}</div>
+      <h4 id="appErrorTitle">Can't load dashboard data</h4>
+      <p id="appErrorText">The server could not retrieve data from PostgreSQL.</p>
+      <button type="button" class="btn btn--primary" id="appErrorRetry">{{ icon('refresh-cw') }}Try again</button>
+    </div>
+
+    <!-- ============ Overview ============ -->
+    <section class="view" id="view-overview" data-view-id="overview" aria-labelledby="h-overview">
+      <div class="view-head view-head--hero"><div>
+        <h2 id="h-overview">Northwind Business Intelligence</h2>
+        <p>Monitor business performance, customer activity, sales operations, and inventory insights in one unified workspace.</p>
+      </div></div>
+
+      <div class="grid grid--kpi" role="list" aria-label="Key performance indicators">
+        <article class="kpi" role="listitem" data-kpi="revenue" data-tone="blue">
+          <div class="kpi__top"><span class="kpi__icon">{{ icon('circle-dollar-sign') }}</span><span class="kpi__label">Total Net Revenue</span></div>
+          <div class="kpi__value" data-kpi-value>—</div><div class="kpi__desc">Revenue after discounts</div>
+        </article>
+        <article class="kpi" role="listitem" data-kpi="orders" data-tone="teal">
+          <div class="kpi__top"><span class="kpi__icon">{{ icon('shopping-cart') }}</span><span class="kpi__label">Total Orders</span></div>
+          <div class="kpi__value" data-kpi-value>—</div><div class="kpi__desc">Distinct orders placed</div>
+        </article>
+        <article class="kpi" role="listitem" data-kpi="customers" data-tone="blue">
+          <div class="kpi__top"><span class="kpi__icon">{{ icon('user-check') }}</span><span class="kpi__label">Total Customers</span></div>
+          <div class="kpi__value" data-kpi-value>—</div><div class="kpi__desc">Customers with at least one order</div>
+        </article>
+        <article class="kpi" role="listitem" data-kpi="aov" data-tone="teal">
+          <div class="kpi__top"><span class="kpi__icon">{{ icon('receipt') }}</span><span class="kpi__label">Average Order Value</span></div>
+          <div class="kpi__value" data-kpi-value>—</div><div class="kpi__desc">Average net revenue per order</div>
+        </article>
+        <article class="kpi" role="listitem" data-kpi="units" data-tone="blue">
+          <div class="kpi__top"><span class="kpi__icon">{{ icon('boxes') }}</span><span class="kpi__label">Total Units Sold</span></div>
+          <div class="kpi__value" data-kpi-value>—</div><div class="kpi__desc">Total quantity across all order lines</div>
+        </article>
+        <article class="kpi" role="listitem" data-kpi="stock" data-tone="warning">
+          <div class="kpi__top"><span class="kpi__icon">{{ icon('triangle-alert') }}</span><span class="kpi__label">Out-of-Stock Products</span></div>
+          <div class="kpi__value" data-kpi-value>—</div><div class="kpi__desc" data-kpi-desc>Active products with zero stock</div>
+        </article>
+      </div>
+
+      <h2 class="section-label">What the data shows</h2>
+      <p class="section-sub">A snapshot from each analysis area. Open one to see the full chart, table and insight.</p>
+      <div class="grid grid--findings" id="findings"></div>
+
+      <p class="scope-note">{{ icon('info') }}<span>Figures come directly from the PostgreSQL database and refresh every 5 seconds. This is near-real-time polling, so changes appear within a few seconds rather than instantly. Comparisons with earlier periods are not shown because this dashboard does not store historical snapshots.</span></p>
+    </section>
+
+    <!-- ============ Customers ============ -->
+    <section class="view" id="view-customers" data-view-id="customers" aria-labelledby="h-customers">
+      {{ view_head('Customers', 'Which customers contribute the most net revenue, and how many orders they placed.') }}
+      <div class="grid grid--analysis">
+        {{ chart_card('customers', 'Top 10 Customers by Revenue', 'Net revenue after discounts. The highest-revenue customer is highlighted.', 'No customer orders match the current view.', tall=True) }}
+        {{ insight_card('customers') }}
+      </div>
+      <div class="card table-card" data-table="customers"></div>
+    </section>
+
+    <!-- ============ Products ============ -->
+    <section class="view" id="view-products" data-view-id="products" aria-labelledby="h-products">
+      {{ view_head('Products', 'The ten products with the fewest units sold.') }}
+      <div class="grid grid--analysis">
+        {{ chart_card('products', 'Least Selling Products', 'Units sold per product. Products with no sales are shown in red.', 'No product sales match the current view.', tall=True) }}
+        {{ insight_card('products') }}
+      </div>
+      <div class="card table-card" data-table="products"></div>
+    </section>
+
+    <!-- ============ Employees ============ -->
+    <section class="view" id="view-employees" data-view-id="employees" aria-labelledby="h-employees">
+      {{ view_head('Employees', 'How many orders each employee handled.') }}
+      <div class="grid grid--analysis">
+        {{ chart_card('employees', 'Employee Order Performance', 'Total orders handled, ranked by volume.', 'No employee orders match the current view.', note='Order count shows workload volume only. It is not a complete measure of productivity, quality or order value.') }}
+        {{ insight_card('employees') }}
+      </div>
+      <div class="card table-card" data-table="employees"></div>
+    </section>
+
+    <!-- ============ Shipping ============ -->
+    <section class="view" id="view-shipping" data-view-id="shipping" aria-labelledby="h-shipping">
+      {{ view_head('Shipping', 'How long each shipping company takes between order placement and shipment.') }}
+      <div class="grid grid--analysis">
+        {{ chart_card('shipping', 'Shipping Company Performance', 'Compare shipped orders and average days from order to shipment.', 'No shipped orders match the current view.',
+            note='Average shipping days measure the time between order placement and shipment. They do not measure when the customer received the order.',
+            toggle={'label': 'Metric', 'options': [{'value': 'days', 'label': 'Average days'}, {'value': 'orders', 'label': 'Shipped orders'}]}) }}
+        {{ insight_card('shipping') }}
+      </div>
+      <div class="card table-card" data-table="shipping"></div>
+    </section>
+
+    <!-- ============ Inventory ============ -->
+    <section class="view" id="view-inventory" data-view-id="inventory" aria-labelledby="h-inventory">
+      {{ view_head('Inventory', 'Active products that currently have zero units in stock.') }}
+      <div class="banner banner--info" id="inventoryNote" hidden>{{ icon('info') }}<span class="banner__text"></span></div>
+      <div class="grid grid--analysis">
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));align-content:start" id="inventoryStats">
+          <article class="kpi" data-stat="oos" data-tone="danger"><div class="kpi__top"><span class="kpi__icon">{{ icon('package-x') }}</span><span class="kpi__label">Out of stock</span></div><div class="kpi__value" data-kpi-value>—</div><div class="kpi__desc">Active products with 0 units</div></article>
+          <article class="kpi" data-stat="ordered" data-tone="teal"><div class="kpi__top"><span class="kpi__icon">{{ icon('truck') }}</span><span class="kpi__label">With units on order</span></div><div class="kpi__value" data-kpi-value>—</div><div class="kpi__desc">Replenishment already ordered</div></article>
+          <article class="kpi" data-stat="notordered" data-tone="warning"><div class="kpi__top"><span class="kpi__icon">{{ icon('circle-alert') }}</span><span class="kpi__label">Nothing on order</span></div><div class="kpi__value" data-kpi-value>—</div><div class="kpi__desc">No replenishment recorded</div></article>
+        </div>
+        {{ insight_card('inventory') }}
+      </div>
+      <div class="card table-card" data-table="inventory"></div>
+    </section>
+
+    <!-- ============ Categories ============ -->
+    <section class="view" id="view-categories" data-view-id="categories" aria-labelledby="h-categories">
+      {{ view_head('Categories', 'How each product category performs on units sold and net revenue.') }}
+      <div class="grid grid--analysis">
+        {{ chart_card('categories', 'Product Category Performance', 'Share of the selected metric by category. Hover a slice for exact values.', 'No category sales match the current view.',
+            toggle={'label': 'Metric', 'options': [{'value': 'revenue', 'label': 'Net revenue'}, {'value': 'units', 'label': 'Units sold'}]}, tall=True) }}
+        {{ insight_card('categories') }}
+      </div>
+      <div class="card table-card" data-table="categories"></div>
+    </section>
+
+    <!-- ============ Suppliers ============ -->
+    <section class="view" id="view-suppliers" data-view-id="suppliers" aria-labelledby="h-suppliers">
+      {{ view_head('Suppliers', 'Which suppliers’ products contribute the most net revenue.') }}
+      <div class="grid grid--analysis">
+        {{ chart_card('suppliers', 'Top 10 Suppliers by Revenue', 'Net revenue from each supplier’s products. The top supplier is highlighted.', 'No supplier sales match the current view.', tall=True) }}
+        {{ insight_card('suppliers') }}
+      </div>
+      <div class="card table-card" data-table="suppliers"></div>
+    </section>
+  </main>
+
+  <footer class="footer">Northwind Business Intelligence · Data from PostgreSQL via Flask · Refreshes every 5 seconds</footer>
+</div>
+
+<div class="toasts" id="toasts" role="region" aria-label="Notifications" aria-live="polite"></div>
+
+<script defer src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script defer src="{{ url_for('static', filename='vendor/jspdf.umd.min.js') }}"></script>
+<script defer src="{{ url_for('static', filename='vendor/jspdf.plugin.autotable.min.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/utils.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/theme.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/tables.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/insights.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/filters.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/exports.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/shell.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+/* ==========================================================================
+   Northwind design tokens — every theme-dependent value lives here.
+   Light is the default. Dark is applied with <html data-theme="dark">.
+   Selectors use [data-theme] (not :root only) so a probe element can resolve
+   the light palette for PDF export while the UI is in dark mode.
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: #F5F7FA;
+  --surface: #FFFFFF;
+  --surface-2: #F8FAFC;          /* subtle fills: table header, inputs */
+  --surface-elevated: #FFFFFF;   /* menus, popovers, modals */
+  --border: #E5EAF0;
+  --border-strong: #D0D7E2;
+
+  /* Text */
+  --text: #1D2939;
+  --text-2: #667085;
+  --text-inverse: #FFFFFF;
+
+  /* Brand */
+  --navy: #172B4D;
+  --navy-2: #243B5A;
+  --accent: #3977D5;
+  --accent-strong: #2F68C0;      /* filled buttons: white text reaches AA */
+  --accent-text: #2A62B8;        /* accent used as text on surfaces */
+  --accent-soft: #E8F0FC;
+  --on-accent: #FFFFFF;
+  --accent-2: #14A38B;
+  --accent-2-text: #0B7A68;
+  --accent-2-soft: #E3F6F2;
+
+  /* Sidebar (navy in light mode) */
+  --sidebar-bg: #172B4D;
+  --sidebar-border: rgba(255, 255, 255, .08);
+  --sidebar-text: #C5D0E2;
+  --sidebar-muted: #8A9BB8;
+  --sidebar-hover: rgba(255, 255, 255, .07);
+  --sidebar-active-bg: rgba(255, 255, 255, .12);
+  --sidebar-active-text: #FFFFFF;
+  --sidebar-indicator: #6EA8FE;
+
+  /* Status */
+  --success: #14A38B;
+  --success-text: #0B7A68;
+  --success-soft: #E3F6F2;
+  --warning: #E09F1F;
+  --warning-text: #9A5B00;
+  --warning-soft: #FFF3DC;
+  --danger: #D92D20;
+  --danger-text: #B42318;
+  --danger-soft: #FEECEB;
+  --info: #3977D5;
+  --info-text: #2A62B8;
+  --info-soft: #E8F0FC;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, .05);
+  --shadow-md: 0 4px 14px rgba(16, 24, 40, .08);
+  --shadow-lg: 0 14px 40px rgba(16, 24, 40, .16);
+  --overlay: rgba(16, 24, 40, .45);
+  --focus: #3977D5;
+
+  /* Loading */
+  --skeleton-a: #EDF1F6;
+  --skeleton-b: #F7F9FC;
+
+  /* Scrollbars */
+  --scrollbar-thumb: #CBD3DF;
+  --scrollbar-track: transparent;
+
+  /* Charts (read by charts.js) */
+  --chart-text: #475467;
+  --chart-grid: #E9EDF3;
+  --chart-surface: #FFFFFF;
+  --chart-bar: #3977D5;
+  --chart-bar-muted: #86A9E3;
+  --chart-tooltip-bg: #172B4D;
+  --chart-tooltip-text: #FFFFFF;
+  --chart-tooltip-muted: #B9C6DB;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --series-6: #008a17;
+  --series-7: #6a4ce2;
+  --series-8: #ec4647;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #101827;
+  --surface: #19263A;
+  --surface-2: #162235;
+  --surface-elevated: #202F45;
+  --border: #2C3B50;
+  --border-strong: #3A4B64;
+
+  --text: #F1F5F9;
+  --text-2: #A6B3C5;
+  --text-inverse: #101827;
+
+  --navy: #6EA8FE;
+  --navy-2: #8DBBFF;
+  --accent: #6EA8FE;
+  --accent-strong: #6EA8FE;
+  --accent-text: #8DBBFF;
+  --accent-soft: rgba(110, 168, 254, .14);
+  --on-accent: #0B1526;
+  --accent-2: #36C9AA;
+  --accent-2-text: #5BD9BF;
+  --accent-2-soft: rgba(54, 201, 170, .14);
+
+  --sidebar-bg: #111C2E;
+  --sidebar-border: #223149;
+  --sidebar-text: #B7C3D6;
+  --sidebar-muted: #7F90AA;
+  --sidebar-hover: rgba(255, 255, 255, .05);
+  --sidebar-active-bg: rgba(110, 168, 254, .14);
+  --sidebar-active-text: #FFFFFF;
+  --sidebar-indicator: #6EA8FE;
+
+  --success: #36C9AA;
+  --success-text: #5BD9BF;
+  --success-soft: rgba(54, 201, 170, .14);
+  --warning: #F5B544;
+  --warning-text: #F8C46B;
+  --warning-soft: rgba(245, 181, 68, .14);
+  --danger: #FF7A70;
+  --danger-text: #FF9A92;
+  --danger-soft: rgba(255, 122, 112, .14);
+  --info: #6EA8FE;
+  --info-text: #8DBBFF;
+  --info-soft: rgba(110, 168, 254, .14);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, .35);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, .55);
+  --overlay: rgba(4, 8, 16, .65);
+  --focus: #8DBBFF;
+
+  --skeleton-a: #223249;
+  --skeleton-b: #2A3C57;
+
+  --scrollbar-thumb: #3A4B64;
+
+  --chart-text: #A6B3C5;
+  --chart-grid: #2A3A52;
+  --chart-surface: #19263A;
+  --chart-bar: #6EA8FE;
+  --chart-bar-muted: #3F6399;
+  --chart-tooltip-bg: #0B1526;
+  --chart-tooltip-text: #F1F5F9;
+  --chart-tooltip-muted: #A6B3C5;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
+  --series-6: #0aac23;
+  --series-7: #9887ef;
+  --series-8: #eb6263;
+}
