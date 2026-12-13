@@ -1,97 +1,223 @@
-<<<<<<< HEAD
-# Northwind Business Intelligence
+# Northwind BI Dashboard
 
-A Flask + PostgreSQL analytics workspace for the Northwind database. It refreshes from the database every 5 seconds and has light/dark themes, filters, searchable tables, CSV and PDF export, and data-driven business insights.
+A professional Business Intelligence dashboard built with **Python, Flask, and PostgreSQL** to explore and analyze the Northwind database.
 
-## Run it
+The project transforms relational business data into interactive analytics, helping users understand sales performance, customer behavior, product categories, inventory, and business operations.
+
+## Live Demo
+
+**Live Application:** [Add your Render URL here]
+
+**GitHub Repository:** https://github.com/mariamtawfik010/Northwind-BI-Dashboard
+
+## Technologies Used
+
+- Python – Backend programming and data processing.
+- Flask – Web application framework.
+- PostgreSQL – Relational database.
+- Neon – Cloud-hosted PostgreSQL database.
+- HTML, CSS, JavaScript – Dashboard interface.
+- Chart.js – Data visualization.
+- Git & GitHub – Version control and source code management.
+- Render – Web application deployment.
+
+## Key Features
+
+- Interactive business intelligence dashboard.
+- Sales and revenue analytics.
+- Customer and order analysis.
+- Product and category performance.
+- Inventory monitoring.
+- Supplier and employee analytics.
+- Dynamic filters.
+- Searchable and sortable tables.
+- CSV and PDF export.
+- Light and dark themes.
+- Automatic dashboard refresh every 5 seconds.
+- Responsive user interface.
+- Data-driven business insights.
+
+## Database
+
+The application uses the **Northwind PostgreSQL database**, consisting of 14 relational tables.
+
+The database is hosted on **Neon**, and Flask connects to it using a secure connection string stored in an environment variable.
+
+Database configuration:
+
+| Setting | Value |
+|---|---|
+| Database Provider | Neon |
+| Database Engine | PostgreSQL |
+| Database Name | neondb |
+| Connection Method | DATABASE_URL |
+
+Database credentials are managed through environment variables and are not included in the source code.
+
+## Local Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/mariamtawfik010/Northwind-BI-Dashboard.git
+
+cd Northwind-BI-Dashboard
+```
+
+### 2. Create a Virtual Environment
+
+```bash
+python -m venv venv
+```
+
+Activate it on Windows:
+
+```powershell
+venv\Scripts\activate
+```
+
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
+```
+
+### 4. Configure Environment Variables
+
+Create a `.env` file in the project root directory:
+
+```env
+DATABASE_URL=your_neon_postgresql_connection_string
+```
+
+Replace the placeholder with your actual Neon connection string.
+
+**Important:** Never commit or share your `.env` file or database credentials.
+
+### 5. Run the Application
+
+```bash
 python app.py
 ```
 
-Then open <http://127.0.0.1:5000>.
+Open your browser:
 
-The database connection is unchanged. Defaults match your notebook, and each can be overridden with an environment variable:
+http://127.0.0.1:5000
 
-| Variable  | Default     |
-|-----------|-------------|
-| `DB_USER` | `postgres`  |
-| `DB_PASS` | `12345`     |
-| `DB_HOST` | `localhost` |
-| `DB_PORT` | `5433`      |
-| `DB_NAME` | `Draft`     |
-| `APP_PORT`| `5000`      |
+## Deployment
 
-No internet connection is needed to view the dashboard: Chart.js, jsPDF, the Inter font and the Lucide icons are bundled in `static/vendor/` (and the icon sprite in `templates/_icons.html`).
+The application is designed to run on **Render**, connected to the GitHub repository.
 
-## API
+Deployment configuration:
 
-| Endpoint | Purpose |
-|----------|---------|
-| `GET /api/dashboard` | All dashboard data. With no parameters it runs the original eight queries exactly as before. |
-| `GET /api/dashboard?date_from=&date_to=&country=&customer=&category=&supplier=` | The same data, filtered. Every parameter is optional and validated; invalid input returns HTTP 400. |
-| `GET /api/filters` | Values for the filter drop-downs and the available order-date range. |
+| Setting | Value |
+|---|---|
+| Runtime | Python |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `gunicorn app:app` |
+| Database | Neon PostgreSQL |
+| Environment Variable | `DATABASE_URL` |
 
-Errors return a generic message and a `kind` (`connection`, `server` or `invalid_filter`). Full details are logged to the Flask console only.
+Add `DATABASE_URL` to the Render Environment Variables settings.
 
-## Filters
+## API Endpoints
 
-| Filter | Applies to |
-|--------|-----------|
-| Order date range | Revenue, orders, customers, units, employees, shipping, products, categories, suppliers |
-| Customer country | Same as above (the **customer's** country) |
-| Customer | Same as above |
-| Product category | Sales figures **and** inventory |
-| Supplier | Sales figures **and** inventory |
+| Endpoint | Description |
+|---|---|
+| `GET /api/dashboard` | Retrieves dashboard analytics data. |
+| `GET /api/dashboard?date_from=&date_to=&country=&customer=&category=&supplier=` | Retrieves filtered dashboard data. |
+| `GET /api/filters` | Retrieves available filter values. |
 
-Inventory is a snapshot of current stock, so the date, country and customer filters cannot apply to it. The Inventory page says so when one of them is active. Supplier *country* is not a filter.
+Invalid filter inputs return HTTP 400.
 
-Filtered queries are built in `filters.py`: values are validated into typed Python values and passed to PostgreSQL as bind parameters, never concatenated into SQL.
+## Filtering and Analytics
 
-## Real-time refresh
+The dashboard supports:
 
-* The page requests `/api/dashboard` every 5 seconds, plus on demand with the refresh button.
-* A new request never starts while one is running (a request slower than 12 seconds is cancelled).
-* Charts and tables update in place, and only when their data changed.
-* If a refresh fails, the last good data stays on screen, a banner shows the time of the last successful update, and the app retries with back-off (5 → 10 → 20 → 30 s). The status pill shows **Connecting**, **Connected**, **Refreshing**, **Disconnected** (database/server unreachable or slow) or **Error** (server error).
-* Polling pauses while the browser tab is hidden and resumes when you return.
-* This is near-real-time polling, not event-driven streaming.
+- Order date range.
+- Customer country.
+- Customer.
+- Product category.
+- Supplier.
 
-## Themes
+Filters are validated and passed to PostgreSQL using parameterized queries to help prevent SQL injection.
 
-Light is the default. The choice is stored in `localStorage` (`nw-theme`). A tiny inline script in `<head>` applies it before the first paint, so the wrong theme never flashes. All colors live in CSS variables in `static/css/themes.css`. Chart.js reads those variables, so charts re-color without being rebuilt. The sidebar state is stored as `nw-sidebar`.
+Inventory represents current stock, so historical date and customer filters do not apply to inventory snapshots.
 
-## Project layout
+## Real-Time Updates
 
+The dashboard uses periodic polling to refresh data every 5 seconds.
+
+Additional behavior includes:
+
+- Automatic refresh.
+- Manual refresh.
+- Connection status indicators.
+- Retry with increasing delays after failures.
+- Pausing updates when the browser tab is hidden.
+
+This is near-real-time polling rather than event-driven streaming.
+
+## Project Structure
+
+```text
+Northwind-BI-Dashboard/
+│
+├── app.py
+├── filters.py
+├── requirements.txt
+├── .gitignore
+├── README.md
+│
+├── templates/
+│   ├── dashboard.html
+│   └── _icons.html
+│
+├── static/
+│   ├── css/
+│   │   ├── themes.css
+│   │   ├── style.css
+│   │   ├── components.css
+│   │   └── responsive.css
+│   │
+│   ├── js/
+│   │   ├── utils.js
+│   │   ├── theme.js
+│   │   ├── charts.js
+│   │   ├── tables.js
+│   │   ├── insights.js
+│   │   ├── filters.js
+│   │   ├── exports.js
+│   │   ├── shell.js
+│   │   └── dashboard.js
+│   │
+│   └── vendor/
+│
+└── northwind_backup.dump (local backup, not committed)
 ```
-app.py                  Flask app, original eight queries, routes
-filters.py              Filter validation and parameterized SQL (new)
-templates/
-  dashboard.html        Page structure
-  _icons.html           Lucide icon sprite
-static/css/
-  themes.css            Color tokens (light + dark)
-  style.css             Base styles, sidebar, top bar, layout
-  components.css        Cards, KPIs, tables, filters, toasts, states
-  responsive.css        Desktop / tablet / mobile layouts
-static/js/
-  utils.js              Formatting, safe DOM helpers, toasts
-  theme.js              Theme toggle
-  charts.js             Chart.js configuration and updates
-  tables.js             Searchable, sortable, paginated tables
-  insights.js           Data-driven business insights
-  filters.js            Filter toolbar
-  exports.js            CSV and PDF export
-  shell.js              Sidebar, routing, search, fullscreen, menus
-  dashboard.js          Polling, status, rendering
-static/vendor/          Chart.js, jsPDF, jsPDF-AutoTable, Inter (licences included)
-```
 
-## Notes
+## Security
 
-* Net revenue = `unit_price × quantity × (1 − discount)`, as in the original queries.
-* "Shipping days" is the time from order date to shipped date. It is not delivery time.
-* Employee order counts measure workload volume, not productivity.
-* The overview shows no growth rates or period comparisons, because the database holds no historical snapshots to compare against.
-* Global search covers the records currently loaded in the dashboard (for example the top 10 customers), not the whole database.
+- Database credentials are stored in environment variables.
+- `.env` is excluded from Git.
+- Database queries use parameterized SQL.
+- Sensitive configuration is not committed to GitHub.
+
+## Key Learnings
+
+Through this project, I strengthened my practical experience in:
+
+- Python backend development.
+- Flask application development.
+- PostgreSQL database integration.
+- SQL querying and relational data management.
+- Cloud database connectivity using Neon.
+- Git and GitHub version control.
+- Web application deployment using Render.
+- Building interactive data analytics dashboards.
+
+---
+
+**Developed by:** Mariam Tawfik
+
+**Project:** Northwind BI Dashboard
