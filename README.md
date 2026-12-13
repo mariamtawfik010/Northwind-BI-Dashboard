@@ -3,7 +3,7 @@
 A Flask-based Business Intelligence dashboard connected to PostgreSQL, designed to analyze Northwind business data and present insights through interactive visualizations.
 
 ## Live Demo
-Live Application: (https://northwind-bi-dashboard.onrender.com)
+[Live Application](https://northwind-bi-dashboard.onrender.com)
 
 ## Features
 
@@ -28,6 +28,3 @@ Live Application: (https://northwind-bi-dashboard.onrender.com)
 
 Uses the Northwind database, consisting of 14 relational tables, hosted on Neon PostgreSQL.
 
-## Project Repository
-
-[Northwind BI Dashboard on GitHub](https://github.com/mariamtawfik010/Northwind-BI-Dashboard)
