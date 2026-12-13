@@ -2,6 +2,8 @@ import os
 from datetime import datetime
 from decimal import Decimal
 
+from dotenv import load_dotenv
+load_dotenv()
 import psycopg
 from psycopg.rows import dict_row
 from flask import Flask, jsonify, render_template, request
